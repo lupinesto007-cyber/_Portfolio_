@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Novosti</title>
+<meta name="description" content="Najnovije vesti, objave i beleške sa projekata.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+
+<style>
+.news-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Prilagođeni kursor "</>" ---------- */
+body{
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2254%22%20height%3D%2238%22%3E%3Ctext%20x%3D%220%22%20y%3D%2229%22%20font-family%3D%22IBM%20Plex%20Mono%2C%20Courier%20New%2C%20monospace%22%20font-size%3D%2232%22%20font-weight%3D%22900%22%20fill%3D%22%230B0E14%22%3E%26lt%3B/%26gt%3B%3C/text%3E%3C/svg%3E") 5 18, auto;
+}
+
+/* ---------- Glow mrlja (narandžasta/plava) koja prati kursor preko pozadine ---------- */
+.cursor-glow{
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s cubic-bezier(.22,1,.36,1);
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255,150,64,0.18),
+    rgba(79,124,255,0.10) 45%,
+    transparent 72%
+  );
+}
+.cursor-glow.is-active{ opacity: 1; }
+@media (hover: none), (pointer: coarse){
+  .cursor-glow{ display: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .cursor-glow{ display: none; }
+}
+
+/* ---------- Ključna reč — plava/bela/narandžasta, neprekidno se prelama ---------- */
+.section-title em{
+  font-style: normal;
+  background: linear-gradient(100deg, #4F7CFF, #ffffff 35%, #FF9640 55%, #4F7CFF 80%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer{
+  0%{ background-position: 0% 50%; }
+  100%{ background-position: 250% 50%; }
+}
+@media (prefers-reduced-motion: reduce){
+  .section-title em{ animation: none; }
+}
+.cta-strip h2 em{
+  font-style: normal;
+  background: linear-gradient(100deg, #4F7CFF, #ffffff 35%, #FF9640 55%, #4F7CFF 80%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce){
+  .cta-strip h2 em{ animation: none; }
+}
+
+/* ---------- Oznake (Blog, kategorije) u narandžastoj boji ---------- */
+.node-label,
+.news-date{
+  color: #FF9640;
+}
+.node-label::before{
+  content: none !important;
+  display: none !important;
+}
+
+/* ---------- Logo "CodeFit" — Fit u narandžastoj boji ---------- */
+.brand{
+  display: inline-block;
+  font-family: "Fraunces", "Georgia", serif;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #EDEFF3;
+}
+.brand span{ color: #FF9640; }
+
+/* ---------- Footer — isti stil kao na ostalim stranicama ---------- */
+.site-footer{
+  padding: 64px 0 32px;
+  margin-top: 60px;
+}
+.footer-top{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.footer-nav h4,
+.footer-connect h4{
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #C9A24B;
+  margin-bottom: 18px;
+}
+.footer-nav ul{ display:flex; flex-wrap: wrap; gap: 12px 28px; max-width: 460px; list-style: none; margin: 0; padding: 0; }
+.footer-nav a{ color: #8B93A7; font-size: 14.5px; transition: color .2s; text-decoration: none; }
+.footer-nav a:hover{ color: #C9A24B; }
+.footer-connect{ text-align: right; }
+.footer-social{ display:flex; gap: 12px; justify-content: flex-end; }
+.footer-social a{
+  width: 36px; height:36px;
+  display:flex; align-items:center; justify-content:center;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  color: #8B93A7;
+  transition: border-color .2s, color .2s;
+  text-decoration: none;
+}
+.footer-social a:hover{ border-color: rgba(201,162,75,0.35); color: #C9A24B; }
+.footer-social svg{ width:16px; height:16px; }
+@media (max-width: 620px){
+  .footer-top{ flex-direction: column; }
+  .footer-connect{ text-align: left; }
+  .footer-social{ justify-content: flex-start; }
+}
+
+/* ---------- Interaktivne kartice vesti na hover ---------- */
+.news-featured{
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .35s;
+}
+.news-featured:hover{
+  transform: translateY(-8px);
+  border-color: rgba(201,162,75,0.35);
+  box-shadow: 0 26px 55px -22px rgba(0,0,0,0.7);
+}
+.news-featured .media-placeholder{
+  overflow: hidden;
+}
+.news-featured .news-img{
+  transition: transform .5s cubic-bezier(.22,1,.36,1);
+}
+.news-featured:hover .news-img{
+  transform: scale(1.05);
+}
+.news-featured:hover h2{
+  color: #FF9640;
+  transition: color .3s;
+}
+.news-card{
+  display: block;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .35s;
+}
+.news-card:hover{
+  transform: translateY(-8px);
+  border-color: rgba(201,162,75,0.35);
+  box-shadow: 0 26px 55px -22px rgba(0,0,0,0.7);
+}
+.news-card:nth-child(odd):hover{ transform: translateY(-8px) rotate(-0.5deg); }
+.news-card:nth-child(even):hover{ transform: translateY(-8px) rotate(0.5deg); }
+.news-card .media-placeholder{
+  overflow: hidden;
+  position: relative;
+}
+.news-card .news-img{
+  transition: transform .5s cubic-bezier(.22,1,.36,1);
+}
+.news-card:hover .news-img{
+  transform: scale(1.06);
+}
+.news-card:hover h3{
+  color: #FF9640;
+  transition: color .3s;
+}
+.news-featured .read-more,
+.news-card .read-more{
+  transition: gap .3s cubic-bezier(.22,1,.36,1), color .3s;
+}
+.news-card:hover .read-more{
+  gap: 12px;
+  color: #FF9640;
+}
+
+/* ---------- Postepeno pojavljivanje kartica (jedna po jedna) ---------- */
+.news-card{
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .85s cubic-bezier(.22,1,.36,1), transform .85s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .35s;
+}
+.news-card.in-view{
+  opacity: 1;
+  transform: translateY(0);
+}
+.news-card.in-view:hover{
+  transform: translateY(-8px);
+}
+.news-card.in-view:nth-child(odd):hover{ transform: translateY(-8px) rotate(-0.5deg); }
+.news-card.in-view:nth-child(even):hover{ transform: translateY(-8px) rotate(0.5deg); }
+@media (prefers-reduced-motion: reduce){
+  .news-card{
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+</style>
+</head>
+<body data-page="novosti">
+
+<div id="particles-js"></div>
+<div class="cursor-glow"></div>
+
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      Code<span>Fit</span>
+    </a>
+
+    <button class="hamburger" aria-label="Otvori meni" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <ul class="nav-links">
+      <li><a href="index.html" data-nav="pocetna">Početna</a></li>
+      <li><a href="o-meni.html" data-nav="o-meni">O meni</a></li>
+      <li><a href="radovi.html" data-nav="radovi">Radovi</a></li>
+      <li><a href="novosti.html" data-nav="novosti">Novosti</a></li>
+      <li><a href="paketi.html" data-nav="paketi">Paketi</a></li>
+      <li><a href="kontakt.html" data-nav="kontakt">Kontakt</a></li>
+      <div class="nav-indicator"></div>
+      <li><a href="kontakt.html" class="nav-cta">Zakaži poziv →</a></li>
+    </ul>
+  </div>
+</header>
+<div class="nav-overlay"></div>
+
+<main>
+
+  <section style="padding-bottom:20px;">
+    <div class="container">
+      <h2 class="section-title reveal"><em>IT novosti</em> na jednom mestu.</h2>
+      <p class="section-lead reveal">Ovde ću povremeno deliti šta radim, šta učim i kako razmišljam o dizajnu i razvoju.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:20px;">
+    <div class="container">
+
+      <article class="card news-featured reveal">
+        <div class="media-placeholder">
+          <img src="sajt1.png" alt="Performanse web sajta" class="news-img">
+        </div>
+        <div class="news-body">
+          <span class="news-date">Izdvojeno · Performanse</span>
+          <h2>6 načina za poboljšanje performansi web sajta</h2>
+          <p>Performanse web sajta su od ključnog značaja za dobro pozicioniranje na internet pretraživačima — otkrijte šest praktičnih koraka koji donose vidljivo bržе učitavanje i bolje korisničko iskustvo.</p>
+          <a href="https://www.adhocsoftware.net/blog/web-sajt/post/performanse-web-sajta-i-6-nacina-da-ih-poboljsate" target="_blank" rel="noopener" class="btn btn-ghost mt-lg" style="margin-top:22px; align-self:flex-start;">Pročitaj više</a>
+        </div>
+      </article>
+
+      <div class="grid grid-3">
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="ai.png" alt="Kako se menja posao programera u doba veštačke inteligencije" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Veštačka inteligencija</span>
+            <h3>Kako se menja posao programera u doba veštačke inteligencije?</h3>
+            <p>AI alati menjaju svakodnevni rad programera — od pisanja koda do debagovanja. Pogledajte šta ostaje isto, a šta se menja.</p>
+            <a href="https://aisaveti.com/2026/01/05/kako-se-menja-posao-programera-u-doba-vestacke-inteligencije/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="pristup.png" alt="Šta je pristupačnost web sajtova" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Pristupačnost</span>
+            <h3>Šta je pristupačnost web sajtova?</h3>
+            <p>Pristupačan sajt omogućava svim korisnicima, uključujući osobe sa invaliditetom, da lako pretražuju sadržaj i koriste funkcionalnosti.</p>
+            <a href="https://beohosting.com/blog/sta-je-web-accessibility-pristupacnost" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="roadmap.png" alt="Frontend programiranje — Roadmap do prvog posla" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Karijera</span>
+            <h3>Frontend programiranje – Roadmap do prvog posla</h3>
+            <p>Koje tehnologije učiti, kojim redosledom i šta poslodavci zaista traže od junior frontend developera na startu karijere.</p>
+            <a href="https://itachi.rs/frontend-programiranje-detaljan-roadmap-do-prvog-posla-u-2025/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+      </div>
+
+      <article class="card news-featured reveal" style="margin-top:40px;">
+        <div class="media-placeholder">
+          <img src="git.png" alt="Git i GitHub: Zašto su bitni za svakog web developera" class="news-img">
+        </div>
+        <div class="news-body">
+          <span class="news-date">Izdvojeno · Alati</span>
+          <h2>Git i GitHub: Zašto su bitni za svakog web developera?</h2>
+          <p>Verzionisanje koda, saradnja na timskim projektima i sigurno čuvanje istorije izmena — Git i GitHub su alati bez kojih se danas ne zamišlja rad nijednog web developera, bilo da radi sam ili u timu.</p>
+          <a href="https://izrada-sajta.net/git-i-github-zasto-su-bitni-za-svakog-web-developera/" target="_blank" rel="noopener" class="btn btn-ghost mt-lg" style="margin-top:22px; align-self:flex-start;">Pročitaj više</a>
+        </div>
+      </article>
+
+      <div class="grid grid-3">
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="trend.png" alt="Najvažniji trendovi u web razvoju" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Trendovi</span>
+            <h3>Najvažniji trendovi u web razvoju</h3>
+            <p>Brzina, pristupačnost, privatnost i moderne tehnologije oblikuju sajtove sledeće generacije — pogledajte šta zaista pravi razliku.</p>
+            <a href="https://09.rs/2026/05/04/trendovi-u-web-razvoju-za-2026-sta-zaista-pravi-razliku/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="dev.png" alt="Chrome DevTools" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Alati</span>
+            <h3>DevTools: Alat koji svaki frontend developer treba da zna</h3>
+            <p>Chrome DevTools omogućava direktan uvid u kod, mrežne zahteve i performanse stranice — neophodan alat za debagovanje i optimizaciju.</p>
+            <a href="https://smartdev.software/sr/blog/chrome-devtool/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="api.png" alt="Šta je API i kako aplikacije komuniciraju sa serverom" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Programiranje</span>
+            <h3>Šta je API i kako aplikacije komuniciraju sa serverom?</h3>
+            <p>API omogućava razmenu podataka između frontend i backend dela aplikacije — osnova svake moderne web i mobilne aplikacije.</p>
+            <a href="https://cubes.edu.rs/programiranje/sta-je-api-i-kako-aplikacije-komuniciraju-sa-serverom/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- NOVI BLOK VESTI (za sad prazan) -->
+      <article class="card news-featured reveal" style="margin-top:40px;">
+        <div class="media-placeholder">
+          <img src="r.png" alt="Šta je responzivan sajt i zašto je važan?" class="news-img">
+        </div>
+        <div class="news-body">
+          <span class="news-date">Izdvojeno · Web dizajn</span>
+          <h2>Šta je responzivan sajt i zašto je važan?</h2>
+          <p>Responzivan sajt se automatski prilagođava ekranu telefona, tableta i računara, tako da sadržaj ostaje pregledan i lako dostupan bez obzira na uređaj — a Google takve sajtove i bolje rangira u pretrazi.</p>
+          <a href="https://studena.kovilj.rs/sta-je-responzivan-sajt-objasnjeno-najjednostavnije-moguce/" target="_blank" rel="noopener" class="btn btn-ghost mt-lg" style="margin-top:22px; align-self:flex-start;">Pročitaj više</a>
+        </div>
+      </article>
+
+      <div class="grid grid-3">
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="domen.png" alt="Domen i hosting – šta su, kako rade i šta vam je potrebno za sajt?" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Hosting</span>
+            <h3>Domen i hosting – šta su, kako rade i šta vam je potrebno za sajt?</h3>
+<p> Domen je adresa vašeg sajta na internetu, a hosting je prostor na serveru gde se sajt fizički čuva — u ovom tekstu saznajte kako ova dva pojma funkcionišu zajedno i šta vam je zapravo potrebno da biste pokrenuli sajt</p>            <a href="https://hosting.akton.rs/blog-domen-i-hosting-sta-su-kako-rade-i-sta-vam-je-potrebno-za-sajt-23878" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="nikolaaa.pnhag.png" alt="SEO optimizacija – kako poboljšati vidljivost sajta na Google-u?" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">SEO</span>
+            <h3>SEO optimizacija – kako poboljšati vidljivost sajta na Google-u?</h3>
+            <p>Dobra SEO optimizacija pomaže da sajt bude bolje rangiran u Google pretrazi kroz optimizaciju sadržaja, ključnih reči, brzine učitavanja i tehničkih elemenata stranice.</p>
+            <a href="https://reload.rs/blog/seo-optimizacija-vodic/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="a.png" alt="Google Analytics – kako pratiti i analizirati posetu sajtu?" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Analitika</span>
+            <h3>Google Analytics – kako pratiti i analizirati posetu sajtu?</h3>
+            <p>Google Analytics omogućava uvid u broj posetilaca, njihovo ponašanje na sajtu i izvore saobraćaja, što pomaže u donošenju boljih odluka za razvoj i unapređenje sajta.</p>
+            <a href="https://vlmedia.rs/blog/sta-je-google-analytics/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+      </div>
+      <!-- KRAJ NOVOG BLOKA -->
+
+      <!-- NOVI BLOK VESTI 2 (za sad prazan) -->
+      <article class="card news-featured reveal" style="margin-top:40px;">
+        <div class="media-placeholder">
+          <img src="singl.png" alt="Single Page vs Multi Page – koje su razlike?" class="news-img">
+        </div>
+        <div class="news-body">
+          <span class="news-date">Izdvojeno · Web dizajn</span>
+          <h2>Single Page vs Multi Page – koje su razlike?</h2>
+          <p>Single page i multi page sajtovi imaju različit pristup organizaciji sadržaja — jedan sve prikazuje na jednoj stranici kroz skrolovanje, dok drugi sadržaj deli na više posebnih stranica, a izbor zavisi od cilja i vrste sajta.</p>
+          <a href="https://nevis.ba/single-page-vs-multi-page-web-stranice-prednosti-i-mane/" target="_blank" rel="noopener" class="btn btn-ghost mt-lg" style="margin-top:22px; align-self:flex-start;">Pročitaj više</a>
+        </div>
+      </article>
+
+      <div class="grid grid-3">
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="web.png" alt="Kako funkcionišu aplikacije u realnom vremenu?" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Razvoj</span>
+            <h3>Kako funkcionišu aplikacije u realnom vremenu?</h3>
+            <p>Aplikacije u realnom vremenu koriste WebSocket protokol koji omogućava stalnu, dvosmernu komunikaciju između korisnika i servera, bez potrebe za stalnim osvežavanjem stranice.</p>
+            <a href="https://www.hostragons.com/bs/blog/websocket-protokol-i-razvoj-aplikacija-u-realnom-vremenu/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="nes.png" alt="Cookies, Local Storage i Session Storage – kako čuvaju podatke?" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Razvoj</span>
+            <h3>Cookies, Local Storage i Session Storage – kako čuvaju podatke?</h3>
+            <p>Svaki od ova tri mehanizma čuva podatke na drugačiji način i sa različitim trajanjem — od kratkotrajnog čuvanja u sesiji do dugotrajnog čuvanja podataka direktno u pregledaču.</p>
+            <a href="https://codeblog.rs/clanci/sessionstorage_localstorage_cookies" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+        <article class="card news-card reveal">
+          <div class="media-placeholder">
+            <img src="http.png" alt="HTTP i HTTPS – koja je razlika i zašto je HTTPS važan?" class="news-img">
+          </div>
+          <div class="news-body">
+            <span class="news-date">Sigurnost</span>
+            <h3>HTTP i HTTPS – koja je razlika i zašto je HTTPS važan?</h3>
+            <p>HTTPS šifruje podatke koji se razmenjuju između pretraživača i servera, čime štiti korisničke informacije od neovlašćenog pristupa, a Google takve sajtove i bolje rangira u pretrazi.</p>
+            <a href="https://izrada-sajtova.in.rs/razlika-izmedju-http-i-https-protokola/" target="_blank" rel="noopener" class="read-more">Pročitaj više →</a>
+          </div>
+        </article>
+
+      </div>
+      <!-- KRAJ NOVOG BLOKA 2 -->
+
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="cta-strip reveal">
+        <h2>Želite da budete obavešteni o <em>novim objavama?</em></h2>
+        <a href="kontakt.html" class="btn btn-primary">Javite mi se</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-nav">
+        <h4>Brzi linkovi</h4>
+        <ul>
+          <li><a href="index.html">Početna</a></li>
+          <li><a href="o-meni.html">O meni</a></li>
+          <li><a href="radovi.html">Radovi</a></li>
+          <li><a href="novosti.html">Novosti</a></li>
+          <li><a href="paketi.html">Paketi</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-connect">
+        <h4>Zapratite me</h4>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 8h-2a2 2 0 00-2 2v2H9v3h2v6h3v-6h2.2l.8-3H14v-1.5c0-.5.3-1 1-1h1.5V6.2A15 15 0 0015 6a4 4 0 00-4 4"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4v10.2a3.3 3.3 0 11-2.6-3.2M14 4c.4 2.3 2 4 4.6 4.2"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="10" x2="8" y2="17"/><line x1="8" y1="7" x2="8" y2="7"/><line x1="12" y1="17" x2="12" y2="10"/><path d="M12 13c0-1.7 1.3-3 3-3s3 1.3 3 3v4"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* Uvećane čestice — override podešavanja iz js/main.js */
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.particlesJS) {
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 250, density: { enable: true, value_area: 480 } },
+        color: { value: ["#C9A24B", "#4F7CFF", "#EDEFF3"] },
+        shape: { type: "circle" },
+        opacity: {
+          value: 0.5,
+          random: true,
+          anim: { enable: true, speed: 0.5, opacity_min: 0.1, sync: false }
+        },
+        size: {
+          value: 3.4,
+          random: true,
+          anim: { enable: false }
+        },
+        line_linked: {
+          enable: true,
+          distance: 155,
+          color: "#3a4258",
+          opacity: 0.4,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 1.1,
+          direction: "none",
+          random: true,
+          straight: false,
+          out_mode: "out",
+          bounce: false
+        },
+        twinkle: {
+          particles: { enable: true, frequency: 0.03, opacity: 1 },
+          lines: { enable: false }
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "grab" },
+          onclick: { enable: true, mode: "push" },
+          resize: true
+        },
+        modes: {
+          grab: { distance: 170, line_linked: { opacity: 0.7 } },
+          push: { particles_nb: 4 }
+        }
+      },
+      retina_detect: true
+    });
+  }
+
+  /* ---------- GLOW PRATI KURSOR PREKO CELE STRANICE ---------- */
+  var cursorGlow = document.querySelector(".cursor-glow");
+  if (cursorGlow) {
+    document.addEventListener("mousemove", function (e) {
+      var x = (e.clientX / window.innerWidth) * 100;
+      var y = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty("--mx", x + "%");
+      document.documentElement.style.setProperty("--my", y + "%");
+      cursorGlow.classList.add("is-active");
+    });
+    document.addEventListener("mouseleave", function () {
+      cursorGlow.classList.remove("is-active");
+    });
+  }
+
+  /* ---------- Postepeno pojavljivanje kartica vesti (jedna po jedna) ---------- */
+  var newsCards = document.querySelectorAll(".news-card");
+  if ("IntersectionObserver" in window && newsCards.length) {
+    var cardObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var delay = el.dataset.staggerDelay || 0;
+          setTimeout(function () {
+            el.classList.add("in-view");
+          }, delay);
+          cardObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+
+    /* Redom po sekcijama — svaka kartica u istom bloku dobija sve veći delay */
+    var groups = document.querySelectorAll(".grid.grid-3");
+    groups.forEach(function (group) {
+      var items = group.querySelectorAll(".news-card");
+      items.forEach(function (item, i) {
+        item.dataset.staggerDelay = i * 200;
+        cardObserver.observe(item);
+      });
+    });
+  } else {
+    newsCards.forEach(function (el) { el.classList.add("in-view"); });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Radovi</title>
+<meta name="description" content="Pregled projekata i radova iz portfolija.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+
+<style>
+/* ---------- Prilagođeni kursor "</>" ---------- */
+body{
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2254%22%20height%3D%2238%22%3E%3Ctext%20x%3D%220%22%20y%3D%2229%22%20font-family%3D%22IBM%20Plex%20Mono%2C%20Courier%20New%2C%20monospace%22%20font-size%3D%2232%22%20font-weight%3D%22900%22%20fill%3D%22%230B0E14%22%3E%26lt%3B/%26gt%3B%3C/text%3E%3C/svg%3E") 5 18, auto;
+}
+
+/* ---------- Glow mrlja (narandžasta/plava) koja prati kursor preko pozadine ---------- */
+.cursor-glow{
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s cubic-bezier(.22,1,.36,1);
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255,150,64,0.18),
+    rgba(79,124,255,0.10) 45%,
+    transparent 72%
+  );
+}
+.cursor-glow.is-active{ opacity: 1; }
+@media (hover: none), (pointer: coarse){
+  .cursor-glow{ display: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .cursor-glow{ display: none; }
+}
+
+/* ---------- Ključna reč — plava/bela/narandžasta, neprekidno se prelama ---------- */
+.section-title em{
+  font-style: normal;
+  background: linear-gradient(100deg, #4F7CFF, #ffffff 35%, #FF9640 55%, #4F7CFF 80%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer{
+  0%{ background-position: 0% 50%; }
+  100%{ background-position: 250% 50%; }
+}
+@media (prefers-reduced-motion: reduce){
+  .section-title em{ animation: none; }
+}
+.cta-strip h2 em{
+  font-style: normal;
+  background: linear-gradient(100deg, #4F7CFF, #ffffff 35%, #FF9640 55%, #4F7CFF 80%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce){
+  .cta-strip h2 em{ animation: none; }
+}
+
+/* ---------- Logo "CodeFit" u ritmu sajta ---------- */
+.brand{
+  display: inline-block;
+  font-family: "Fraunces", "Georgia", serif;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #EDEFF3;
+}
+.brand span{ color: #C9A24B; }
+
+/* ---------- Footer — isti stil kao na ostalim stranicama ---------- */
+.site-footer{
+  padding: 64px 0 32px;
+  margin-top: 60px;
+}
+.footer-top{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.footer-nav h4,
+.footer-connect h4{
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #C9A24B;
+  margin-bottom: 18px;
+}
+.footer-nav ul{ display:flex; flex-wrap: wrap; gap: 12px 28px; max-width: 460px; list-style: none; margin: 0; padding: 0; }
+.footer-nav a{ color: #8B93A7; font-size: 14.5px; transition: color .2s; text-decoration: none; }
+.footer-nav a:hover{ color: #C9A24B; }
+.footer-connect{ text-align: right; }
+.footer-social{ display:flex; gap: 12px; justify-content: flex-end; }
+.footer-social a{
+  width: 36px; height:36px;
+  display:flex; align-items:center; justify-content:center;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  color: #8B93A7;
+  transition: border-color .2s, color .2s;
+  text-decoration: none;
+}
+.footer-social a:hover{ border-color: rgba(201,162,75,0.35); color: #C9A24B; }
+.footer-social svg{ width:16px; height:16px; }
+@media (max-width: 620px){
+  .footer-top{ flex-direction: column; }
+  .footer-connect{ text-align: left; }
+  .footer-social{ justify-content: flex-start; }
+}
+.work-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+
+/* ---------- Interaktivne kartice projekata na hover ---------- */
+.work-card{
+  display: block;
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .35s;
+}
+.work-item:hover .work-card{
+  transform: translateY(-10px) scale(1.02);
+  border-color: rgba(201,162,75,0.35);
+  box-shadow: 0 26px 55px -22px rgba(0,0,0,0.7);
+}
+.work-item:nth-child(odd):hover .work-card{ transform: translateY(-10px) scale(1.02) rotate(-0.6deg); }
+.work-item:nth-child(even):hover .work-card{ transform: translateY(-10px) scale(1.02) rotate(0.6deg); }
+.work-card .media-placeholder{ overflow: hidden; }
+.work-card .work-img{ transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.work-item:hover .work-img{ transform: scale(1.06); }
+.work-link{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #C9A24B;
+  letter-spacing: .02em;
+  transition: gap .3s cubic-bezier(.22,1,.36,1), color .3s;
+}
+.work-item:hover .work-link{
+  gap: 12px;
+  color: #FF9640;
+}
+
+/* ---------- Tehnologije — badge-ovi preko slike na hover ---------- */
+.tech-badges{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(11,14,20,0.62);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .35s cubic-bezier(.22,1,.36,1), transform .35s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+.work-item:hover .tech-badges{
+  opacity: 1;
+  transform: translateY(0);
+}
+.tech-badges span{
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  color: #EDEFF3;
+  padding: 6px 12px;
+  border: 1px solid rgba(201,162,75,0.4);
+  border-radius: 999px;
+  background: rgba(201,162,75,0.12);
+  white-space: nowrap;
+  transition: border-color .3s, background .3s, transform .3s;
+}
+.work-item:hover .tech-badges span{
+  transform: translateY(0);
+}
+.tech-badges span:hover{
+  border-color: #FF9640;
+  background: rgba(255,150,64,0.16);
+}
+.media-placeholder{ position: relative; }
+</style>
+</head>
+<body data-page="radovi">
+
+<div id="particles-js"></div>
+<div class="cursor-glow"></div>
+
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      Code<span>Fit</span>
+    </a>
+
+    <button class="hamburger" aria-label="Otvori meni" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <ul class="nav-links">
+      <li><a href="index.html" data-nav="pocetna">Početna</a></li>
+      <li><a href="o-meni.html" data-nav="o-meni">O meni</a></li>
+      <li><a href="radovi.html" data-nav="radovi">Radovi</a></li>
+      <li><a href="novosti.html" data-nav="novosti">Novosti</a></li>
+      <li><a href="paketi.html" data-nav="paketi">Paketi</a></li>
+      <li><a href="kontakt.html" data-nav="kontakt">Kontakt</a></li>
+      <div class="nav-indicator"></div>
+      <li><a href="kontakt.html" class="nav-cta">Zakaži poziv →</a></li>
+    </ul>
+  </div>
+</header>
+<div class="nav-overlay"></div>
+
+<main>
+
+  <section style="padding-bottom:20px;">
+    <div class="container">
+      <h2 class="section-title reveal">Radovi koji govore <em>umesto mene</em>.</h2>
+      <p class="section-lead reveal">Izbor projekata iz oblasti web dizajna, razvoja i brendiranja. Slike projekata biće dodate naknadno.</p>
+    </div>
+  </section>
+
+  <section style="padding-top:20px;">
+    <div class="container">
+
+      <div class="grid grid-3">
+
+        <div class="work-item reveal" data-category="web">
+          <a href="#" class="card work-card">
+            <div class="media-placeholder">
+              <img src="projekti4.png" alt="SonyRent" class="work-img">
+              <div class="tech-badges">
+                <span>HTML</span><span>CSS</span><span>JS</span>
+              </div>
+            </div>
+            <div class="work-body">
+              <h3>SonyRent</h3>
+              <p>Platforma za izdavanje Sony PlayStation konzola. Korisnici biraju paket, rezervišu termin i preuzimaju konzolu direktno na kućnu adresu.</p>
+              <span class="work-link">Pogledaj projekat →</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="work-item reveal" data-category="razvoj">
+          <a href="#" class="card work-card">
+            <div class="media-placeholder">
+              <img src="projekat2.png" alt="Adut" class="work-img">
+              <div class="tech-badges">
+                <span>HTML</span><span>CSS</span><span>JS</span><span>React</span>
+              </div>
+            </div>
+            <div class="work-body">
+              <h3>Adut</h3>
+              <p>Kazino platforma sa tri igre — rulet, karte i automat. Napravljena isključivo za zabavu, bez ikakvog pravog novca u opticaju.</p>
+              <span class="work-link">Pogledaj projekat →</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="work-item reveal" data-category="brend">
+          <a href="#" class="card work-card">
+            <div class="media-placeholder">
+              <img src="todor.png" alt="Bucket lista" class="work-img">
+              <div class="tech-badges">
+                <span>HTML</span><span>CSS</span><span>JS</span>
+              </div>
+            </div>
+            <div class="work-body">
+              <h3>Bucket lista</h3>
+              <p>Aplikacija za kreiranje i praćenje liste želja. Korisnici dodaju ciljeve, prate napredak i obeležavaju ostvarene stavke.</p>
+              <span class="work-link">Pogledaj projekat →</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="work-item reveal" data-category="web">
+          <a href="#" class="card work-card">
+            <div class="media-placeholder">
+              <img src="projekat1.png" alt="Finansijski tracker" class="work-img">
+              <div class="tech-badges">
+                <span>HTML</span><span>CSS</span><span>JS</span><span>React</span><span>TS</span>
+              </div>
+            </div>
+            <div class="work-body">
+              <h3>Finansijski tracker</h3>
+              <p>Prati prihode i rashode kroz pregledan bilans. Podaci se automatski razvrstavaju po kategorijama i prikazuju na grafikonu.</p>
+              <span class="work-link">Pogledaj projekat →</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="work-item reveal" data-category="razvoj">
+          <a href="#" class="card work-card">
+            <div class="media-placeholder">
+              <img src="tudu.png" alt="To Do aplikacija" class="work-img">
+              <div class="tech-badges">
+                <span>HTML</span><span>CSS</span><span>JS</span><span>React</span>
+              </div>
+            </div>
+            <div class="work-body">
+              <h3>To Do aplikacija</h3>
+              <p>Jednostavna aplikacija za organizaciju zadataka. Korisnici dodaju, označavaju i brišu stavke, uz pregledan i brz interfejs.</p>
+              <span class="work-link">Pogledaj projekat →</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="work-item reveal" data-category="brend">
+          <a href="#" class="card work-card">
+            <div class="media-placeholder">
+              <img src="tic.png" alt="Papir-kamen-makaze" class="work-img">
+              <div class="tech-badges">
+                <span>HTML</span><span>CSS</span><span>JS</span><span>React</span>
+              </div>
+            </div>
+            <div class="work-body">
+              <h3>Papir-kamen-makaze</h3>
+              <p>Klasična igra papir-kamen-makaze protiv računara. Prati rezultat i omogućava brzo odigravanje novih rundi.</p>
+              <span class="work-link">Pogledaj projekat →</span>
+            </div>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="cta-strip reveal">
+        <h2>Napravimo <em>sledeći projekat</em> zajedno.</h2>
+        <a href="kontakt.html" class="btn btn-primary">Kontaktiraj me</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-nav">
+        <h4>Brzi linkovi</h4>
+        <ul>
+          <li><a href="index.html">Početna</a></li>
+          <li><a href="o-meni.html">O meni</a></li>
+          <li><a href="radovi.html">Radovi</a></li>
+          <li><a href="novosti.html">Novosti</a></li>
+          <li><a href="paketi.html">Paketi</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-connect">
+        <h4>Zapratite me</h4>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 8h-2a2 2 0 00-2 2v2H9v3h2v6h3v-6h2.2l.8-3H14v-1.5c0-.5.3-1 1-1h1.5V6.2A15 15 0 0015 6a4 4 0 00-4 4"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4v10.2a3.3 3.3 0 11-2.6-3.2M14 4c.4 2.3 2 4 4.6 4.2"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="10" x2="8" y2="17"/><line x1="8" y1="7" x2="8" y2="7"/><line x1="12" y1="17" x2="12" y2="10"/><path d="M12 13c0-1.7 1.3-3 3-3s3 1.3 3 3v4"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* Uvećane čestice — override podešavanja iz js/main.js */
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.particlesJS) {
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 230, density: { enable: true, value_area: 480 } },
+        color: { value: ["#C9A24B", "#4F7CFF", "#EDEFF3"] },
+        shape: { type: "circle" },
+        opacity: {
+          value: 0.5,
+          random: true,
+          anim: { enable: true, speed: 0.5, opacity_min: 0.1, sync: false }
+        },
+        size: {
+          value: 3.2,
+          random: true,
+          anim: { enable: false }
+        },
+        line_linked: {
+          enable: true,
+          distance: 155,
+          color: "#3a4258",
+          opacity: 0.4,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 1.1,
+          direction: "none",
+          random: true,
+          straight: false,
+          out_mode: "out",
+          bounce: false
+        },
+        twinkle: {
+          particles: { enable: true, frequency: 0.03, opacity: 1 },
+          lines: { enable: false }
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "grab" },
+          onclick: { enable: true, mode: "push" },
+          resize: true
+        },
+        modes: {
+          grab: { distance: 170, line_linked: { opacity: 0.7 } },
+          push: { particles_nb: 4 }
+        }
+      },
+      retina_detect: true
+    });
+  }
+
+  /* ---------- GLOW PRATI KURSOR PREKO CELE STRANICE ---------- */
+  var cursorGlow = document.querySelector(".cursor-glow");
+  if (cursorGlow) {
+    document.addEventListener("mousemove", function (e) {
+      var x = (e.clientX / window.innerWidth) * 100;
+      var y = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty("--mx", x + "%");
+      document.documentElement.style.setProperty("--my", y + "%");
+      cursorGlow.classList.add("is-active");
+    });
+    document.addEventListener("mouseleave", function () {
+      cursorGlow.classList.remove("is-active");
+    });
+  }
+});
+</script>
+</body>
+</html>

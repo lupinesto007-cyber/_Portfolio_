@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Paketi</title>
+<meta name="description" content="Paketi usluga i cenovnik saradnje.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* ---------- Prilagođeni kursor "</>" ---------- */
+body{
+  cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2254%22%20height%3D%2238%22%3E%3Ctext%20x%3D%220%22%20y%3D%2229%22%20font-family%3D%22IBM%20Plex%20Mono%2C%20Courier%20New%2C%20monospace%22%20font-size%3D%2232%22%20font-weight%3D%22900%22%20fill%3D%22%230B0E14%22%3E%26lt%3B/%26gt%3B%3C/text%3E%3C/svg%3E") 5 18, auto;
+}
+
+/* ---------- Glow mrlja (narandžasta/plava) koja prati kursor preko pozadine ---------- */
+.cursor-glow{
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s cubic-bezier(.22,1,.36,1);
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 30%),
+    rgba(255,150,64,0.18),
+    rgba(79,124,255,0.10) 45%,
+    transparent 72%
+  );
+}
+.cursor-glow.is-active{ opacity: 1; }
+@media (hover: none), (pointer: coarse){
+  .cursor-glow{ display: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .cursor-glow{ display: none; }
+}
+
+/* ---------- Logo "CodeFit" u ritmu sajta ---------- */
+.brand{
+  display: inline-block;
+  font-family: "Fraunces", "Georgia", serif;
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #EDEFF3;
+}
+.brand span{ color: #C9A24B; }
+
+/* ---------- Footer — isti stil kao na ostalim stranicama ---------- */
+.site-footer{
+  padding: 64px 0 32px;
+  margin-top: 60px;
+}
+.footer-top{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.footer-nav h4,
+.footer-connect h4{
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #C9A24B;
+  margin-bottom: 18px;
+}
+.footer-nav ul{ display:flex; flex-wrap: wrap; gap: 12px 28px; max-width: 460px; list-style: none; margin: 0; padding: 0; }
+.footer-nav a{ color: #8B93A7; font-size: 14.5px; transition: color .2s; text-decoration: none; }
+.footer-nav a:hover{ color: #C9A24B; }
+.footer-connect{ text-align: right; }
+.footer-social{ display:flex; gap: 12px; justify-content: flex-end; }
+.footer-social a{
+  width: 36px; height:36px;
+  display:flex; align-items:center; justify-content:center;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 50%;
+  color: #8B93A7;
+  transition: border-color .2s, color .2s;
+  text-decoration: none;
+}
+.footer-social a:hover{ border-color: rgba(201,162,75,0.35); color: #C9A24B; }
+.footer-social svg{ width:16px; height:16px; }
+@media (max-width: 620px){
+  .footer-top{ flex-direction: column; }
+  .footer-connect{ text-align: left; }
+  .footer-social{ justify-content: flex-start; }
+}
+
+/* ---------- Eyebrow oznaka u narandžastoj boji ---------- */
+.node-label{
+  color: #FF9640;
+}
+
+/* ---------- Ključna reč — plava/bela/narandžasta, neprekidno se prelama ---------- */
+.section-title em{
+  font-style: normal;
+  background: linear-gradient(100deg, #4F7CFF, #ffffff 35%, #FF9640 55%, #4F7CFF 80%);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer{
+  0%{ background-position: 0% 50%; }
+  100%{ background-position: 250% 50%; }
+}
+@media (prefers-reduced-motion: reduce){
+  .section-title em{ animation: none; }
+}
+
+/* ---------- Ikonice paketa i precrtane cene ---------- */
+.price-icon{
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: rgba(255,150,64,0.1);
+  margin-bottom: 10px;
+}
+.price-icon i{
+  font-size: 19px;
+  color: #FF9640;
+}
+.price-card.featured .price-icon{
+  background: rgba(201,162,75,0.14);
+}
+.price-card.featured .price-icon i{
+  color: #C9A24B;
+}
+.price-old{
+  text-decoration: line-through;
+  color: #5A6379;
+  font-size: 14px;
+  font-family: "IBM Plex Mono", "Courier New", monospace;
+  margin-bottom: 0;
+}
+
+/* ---------- Smanjene kartice paketa ---------- */
+.price-card{
+  padding: 20px 22px !important;
+}
+.price-card h3{
+  font-size: 19px !important;
+  margin-top: 2px !important;
+}
+.price-card .price-tagline{
+  font-size: 13px !important;
+  margin-top: 4px !important;
+  margin-bottom: 10px !important;
+}
+.price-card .price-value{
+  margin-bottom: 12px !important;
+}
+.price-card .price-value .amount{
+  font-size: 25px !important;
+}
+.price-card .price-value .period{
+  font-size: 12.5px !important;
+}
+.price-card .price-features{
+  margin-bottom: 14px !important;
+  gap: 8px !important;
+}
+.price-card .price-features li{
+  font-size: 13px !important;
+  gap: 8px !important;
+  line-height: 1.3 !important;
+  margin-bottom: 0 !important;
+}
+.price-card .price-features svg{
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+}
+
+/* ---------- Interaktivne kartice paketa na hover ---------- */
+.price-card{
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1), border-color .35s;
+}
+.price-card:hover{
+  transform: translateY(-10px);
+  border-color: rgba(201,162,75,0.4);
+  box-shadow: 0 26px 55px -22px rgba(0,0,0,0.7);
+}
+.price-card.featured:hover{
+  transform: translateY(-10px) scale(1.02);
+}
+.price-card:hover .price-icon{
+  transform: scale(1.08) rotate(-4deg);
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+.price-card:hover .amount{
+  color: #FF9640;
+  transition: color .3s;
+}
+.price-card.featured:hover .amount{
+  color: #C9A24B;
+}
+.price-card .btn{
+  transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s;
+}
+.price-card:hover .btn{
+  transform: translateY(-2px);
+}
+
+/* ---------- Postepeno pojavljivanje paketa (jedan po jedan) ---------- */
+.price-card{
+  opacity: 0;
+  transform: translateY(32px);
+}
+.price-card.in-view{
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 1.4s cubic-bezier(.22,1,.36,1), transform 1.4s cubic-bezier(.22,1,.36,1);
+}
+.price-card.in-view:hover{
+  transform: translateY(-10px);
+}
+.price-card.featured.in-view:hover{
+  transform: translateY(-10px) scale(1.02);
+}
+@media (prefers-reduced-motion: reduce){
+  .price-card{
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Naslov se spušta odozgo na svoju poziciju ---------- */
+.section-title{
+  opacity: 0;
+  transform: translateY(-40px);
+}
+.section-title.title-in{
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 1.6s cubic-bezier(.22,1,.36,1), transform 1.6s cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-reduced-motion: reduce){
+  .section-title{
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+</head>
+<body data-page="paketi">
+
+<div id="particles-js"></div>
+<div class="cursor-glow"></div>
+
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      Code<span>Fit</span>
+    </a>
+
+    <button class="hamburger" aria-label="Otvori meni" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+
+    <ul class="nav-links">
+      <li><a href="index.html" data-nav="pocetna">Početna</a></li>
+      <li><a href="o-meni.html" data-nav="o-meni">O meni</a></li>
+      <li><a href="radovi.html" data-nav="radovi">Radovi</a></li>
+      <li><a href="novosti.html" data-nav="novosti">Novosti</a></li>
+      <li><a href="paketi.html" data-nav="paketi">Paketi</a></li>
+      <li><a href="kontakt.html" data-nav="kontakt">Kontakt</a></li>
+      <div class="nav-indicator"></div>
+      <li><a href="kontakt.html" class="nav-cta">Zakaži poziv →</a></li>
+    </ul>
+  </div>
+</header>
+<div class="nav-overlay"></div>
+
+<main>
+
+  <section style="padding-bottom:20px;">
+    <div class="container text-center">
+      <h2 class="section-title reveal mx-auto">Izaberite paket koji odgovara <em>Vašem projektu</em>.</h2>
+    </div>
+  </section>
+
+  <section style="padding-top:20px;">
+    <div class="container">
+      <div class="pricing-grid">
+
+        <div class="card price-card reveal">
+          <div class="price-icon"><i class="fa-solid fa-rocket"></i></div>
+          <h3>Osnovni</h3>
+          <p class="price-tagline">Za manje projekte i landing stranice.</p>
+          <div class="price-value">
+            <div class="price-old">7.000 din</div>
+            <span class="amount">5.000 din</span><span class="period">/ projekat</span>
+          </div>
+          <ul class="price-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Web sajt do 2 stranice</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Web aplikacija — osnovne funkcionalnosti</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Responzivan dizajn</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Osnovna SEO podešavanja</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> 7 dana podrške nakon isporuke</li>
+          </ul>
+          <a href="kontakt.html" class="btn btn-ghost btn-block">Izaberi paket</a>
+        </div>
+
+        <div class="card price-card featured reveal">
+          <span class="price-badge">Najpopularniji</span>
+          <div class="price-icon"><i class="fa-solid fa-star"></i></div>
+          <h3>Standard</h3>
+          <p class="price-tagline">Za kompletan portfolio, sajt firme ili web aplikaciju srednje složenosti.</p>
+          <div class="price-value">
+            <div class="price-old">10.000 din</div>
+            <span class="amount">7.000 din</span><span class="period">/ projekat</span>
+          </div>
+          <ul class="price-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Web sajt do 6 stranica</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Web aplikacija — kompleksnije funkcionalnosti</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Prilagođen dizajn i animacije</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Kontakt forma sa validacijom</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Napredna SEO optimizacija</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> 30 dana podrške nakon isporuke</li>
+          </ul>
+          <a href="kontakt.html" class="btn btn-primary btn-block">Izaberi paket</a>
+        </div>
+
+        <div class="card price-card reveal">
+          <div class="price-icon"><i class="fa-solid fa-crown"></i></div>
+          <h3>Premium</h3>
+          <p class="price-tagline">Za veće web sajtove, napredne web aplikacije i kontinuiranu saradnju.</p>
+          <div class="price-value">
+            <div class="price-old">14.000 din</div>
+            <span class="amount">10.000 din</span><span class="period">/ projekat</span>
+          </div>
+          <ul class="price-features">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Web sajt — neograničen broj stranica</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Web aplikacija — najkompleksnije funkcionalnosti</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Kompletan brend identitet</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Redovna ažuriranja i održavanje</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Prioritetna podrška</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Mesečni izveštaj napretka</li>
+          </ul>
+          <a href="kontakt.html" class="btn btn-ghost btn-block">Izaberi paket</a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-nav">
+        <h4>Brzi linkovi</h4>
+        <ul>
+          <li><a href="index.html">Početna</a></li>
+          <li><a href="o-meni.html">O meni</a></li>
+          <li><a href="radovi.html">Radovi</a></li>
+          <li><a href="novosti.html">Novosti</a></li>
+          <li><a href="paketi.html">Paketi</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-connect">
+        <h4>Zapratite me</h4>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 8h-2a2 2 0 00-2 2v2H9v3h2v6h3v-6h2.2l.8-3H14v-1.5c0-.5.3-1 1-1h1.5V6.2A15 15 0 0015 6a4 4 0 00-4 4"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4v10.2a3.3 3.3 0 11-2.6-3.2M14 4c.4 2.3 2 4 4.6 4.2"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="10" x2="8" y2="17"/><line x1="8" y1="7" x2="8" y2="7"/><line x1="12" y1="17" x2="12" y2="10"/><path d="M12 13c0-1.7 1.3-3 3-3s3 1.3 3 3v4"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+/* Uvećane čestice — override podešavanja iz js/main.js */
+document.addEventListener("DOMContentLoaded", function () {
+  if (window.particlesJS) {
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 250, density: { enable: true, value_area: 480 } },
+        color: { value: ["#C9A24B", "#4F7CFF", "#EDEFF3"] },
+        shape: { type: "circle" },
+        opacity: {
+          value: 0.5,
+          random: true,
+          anim: { enable: true, speed: 0.5, opacity_min: 0.1, sync: false }
+        },
+        size: {
+          value: 3.4,
+          random: true,
+          anim: { enable: false }
+        },
+        line_linked: {
+          enable: true,
+          distance: 155,
+          color: "#3a4258",
+          opacity: 0.4,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 1.1,
+          direction: "none",
+          random: true,
+          straight: false,
+          out_mode: "out",
+          bounce: false
+        },
+        twinkle: {
+          particles: { enable: true, frequency: 0.03, opacity: 1 },
+          lines: { enable: false }
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "grab" },
+          onclick: { enable: true, mode: "push" },
+          resize: true
+        },
+        modes: {
+          grab: { distance: 170, line_linked: { opacity: 0.7 } },
+          push: { particles_nb: 4 }
+        }
+      },
+      retina_detect: true
+    });
+  }
+
+  /* ---------- GLOW PRATI KURSOR PREKO CELE STRANICE ---------- */
+  var cursorGlow = document.querySelector(".cursor-glow");
+  if (cursorGlow) {
+    document.addEventListener("mousemove", function (e) {
+      var x = (e.clientX / window.innerWidth) * 100;
+      var y = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty("--mx", x + "%");
+      document.documentElement.style.setProperty("--my", y + "%");
+      cursorGlow.classList.add("is-active");
+    });
+    document.addEventListener("mouseleave", function () {
+      cursorGlow.classList.remove("is-active");
+    });
+  }
+
+  /* ---------- Naslov se spušta odozgo na svoju poziciju ---------- */
+  var sectionTitle = document.querySelector(".section-title");
+  if (sectionTitle) {
+    setTimeout(function () {
+      sectionTitle.classList.add("title-in");
+    }, 150);
+  }
+
+  /* ---------- Postepeno pojavljivanje paketa (jedan po jedan) ---------- */
+  var priceCards = document.querySelectorAll(".price-card");
+  priceCards.forEach(function (card, i) {
+    setTimeout(function () {
+      card.classList.add("in-view");
+    }, 700 + i * 450);
+  });
+});
+</script>
+</body>
+</html>
